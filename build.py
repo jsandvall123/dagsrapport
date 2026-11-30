@@ -73,7 +73,17 @@ def http(url, token=None, data=None):
 
 
 def juicy(token, path, data=None):
-    return http(JUICY + path, token, data)
+    """Juicy svarar ibland 404/5xx i någon minut (30 nov 2026: hela API:t nere 08:45). Försök tre gånger innan det räknas som fel."""
+    for wait in (0, 6, 20):
+        time.sleep(wait)
+        try:
+            return http(JUICY + path, token, data)
+        except urllib.error.HTTPError as e:
+            if e.code not in (404, 429, 500, 502, 503, 504) or wait == 20:
+                raise
+        except urllib.error.URLError:
+            if wait == 20:
+                raise
 
 
 def sync_campaigns(tokens, dry):
