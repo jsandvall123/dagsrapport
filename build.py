@@ -380,7 +380,17 @@ def main():
         except Exception as e:
             warnings.append(f"Budget buttons are off: the key was not accepted by GitHub ({e})")
 
+    # Priolistan (Today / Waiting on / Next up). Repot är publikt, så listan ligger i secret PRIO_JSON
+    # och hamnar bara i den lösenordskrypterade sidan. Sätts av ../gemensamt/prio/prio_push.py.
+    prio = None
+    if os.environ.get("PRIO_JSON", "").strip():
+        try:
+            prio = json.loads(os.environ["PRIO_JSON"])
+        except Exception as e:
+            warnings.append(f"Priority list could not be read ({e})")
+
     data = {
+        "prio": prio,
         "scale": {"days": iso[N - SHORT:], "stores": scale_stores, "meta": scale_meta},
         "surf": surf_data,
         "generated": now.strftime("%Y-%m-%d %H:%M"),

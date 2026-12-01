@@ -135,6 +135,18 @@ td.bcell .b{display:inline-block;padding:5px 10px;border-radius:8px;background:v
 td.bcell .b::after{content:' ±';color:var(--muted);font-weight:500}
 td.bcell:hover .b{box-shadow:0 0 0 1px var(--strong)}td.bcell:active .b{transform:scale(.97)}
 td.bcell.open .b{background:var(--text);color:var(--bg)}td.bcell.open .b::after{color:inherit}
+#prio{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:32px;background:var(--surface);border-radius:16px;padding:18px 22px 16px;margin:0 0 24px}
+#prio .ph{font-size:12px;font-weight:500;color:var(--muted);margin:0 0 6px}
+#prio .ph small{font-size:12px;font-weight:400;margin-left:8px}
+#prio ul{list-style:none;margin:0;padding:0}
+#prio li{font-size:14px;line-height:1.4;padding:5px 0 5px 24px;position:relative}
+#prio li::before{content:'';position:absolute;left:5px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--strong)}
+#prio .td li{font-weight:500}
+#prio .td li::before{left:0;top:8px;width:14px;height:14px;border-radius:4px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--strong)}
+#prio .td li.d{color:var(--muted);font-weight:400;text-decoration:line-through}
+#prio .td li.d::before{background:var(--ok);box-shadow:none}
+#prio .none{font-size:14px;color:var(--muted);padding:5px 0}
+@media (max-width:820px){#prio{grid-template-columns:1fr;gap:16px}}
 </style>
 </head>
 <body>
@@ -142,6 +154,7 @@ td.bcell.open .b{background:var(--text);color:var(--bg)}td.bcell.open .b::after{
 <h1>Profit sheet</h1>
 <p class="meta" id="meta"></p>
 <div id="alerts"></div>
+<div id="prio" style="display:none"></div>
 <div class="row" id="st"></div>
 <div class="row idle" id="st2"></div>
 <div class="row" id="tb"></div>
@@ -524,6 +537,25 @@ SC.addEventListener('change',e=>{const s=e.target.closest('.bud select');if(s){B
 window.scaleRender=render;window.render();
 })();
 
+</script>
+<script>
+// Priolistan: Today / Waiting on / Next up. Källa: gemensamt/prio/prio-lista.md → secret PRIO_JSON (prio_push.py).
+(function(){
+const P=DATA.prio,el=document.getElementById('prio');if(!P||!el)return;
+const col=(title,items,cls,note)=>{
+  const d=document.createElement('div');d.className=cls;
+  const h=document.createElement('p');h.className='ph';h.textContent=title;
+  if(note){const s=document.createElement('small');s.textContent=note;h.appendChild(s)}
+  d.appendChild(h);
+  if(!items||!items.length){const n=document.createElement('p');n.className='none';n.textContent='Nothing';d.appendChild(n);return d}
+  const ul=document.createElement('ul');
+  items.forEach(i=>{const li=document.createElement('li');li.textContent=i.text;if(i.done)li.className='d';ul.appendChild(li)});
+  d.appendChild(ul);return d};
+el.appendChild(col('Today',P.today,'td',P.updated?'updated '+P.updated:''));
+el.appendChild(col('Waiting on',P.waiting,''));
+el.appendChild(col('Next up',P.next,''));
+el.style.display='';
+})();
 </script>
 </body>
 </html>

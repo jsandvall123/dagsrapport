@@ -17,6 +17,9 @@ GitHubs eget schema startade aldrig (11–12 nov 2026), så rapporten väcks av 
 ## Språk och design (26 nov 2026)
 Sidan heter "Profit sheet" (repot och adressen heter fortfarande dagsrapport). Sidan är på engelska (perioder, rubriker, bedömningar). Automatikens loggtext skrivs fortfarande på svenska i `surf.py` och översätts när den visas (`TX` i `template.html`). Designen "ren premium" ligger sist i `<style>` i `template.html`, och sammanfattningskortet överst (`#hero`) ritas av det sista skriptet på sidan och följer skalvyns valda fönster. Tidigare designförslag finns i `mockup/design/` (publiceras inte).
 
+## Priolistan överst (sedan 1 dec 2026)
+Rutan Today / Waiting on / Next up överst på sidan visar Johns priolista. Källan är `../gemensamt/prio/prio-lista.md` (sektionerna I dag, Väntar på svar, Kommande). `../gemensamt/prio/prio_push.py` gör JSON av dem, lägger den i secret `PRIO_JSON` och startar ett bygge. Repot är publikt, så listan får aldrig checkas in här: den finns bara i secreten och i den lösenordskrypterade sidan. Saknas secreten visas ingen ruta. Sidan är bara läsning, listan ändras i filen.
+
 ## Budgetknappar (sedan 26 nov 2026)
 I skalvyn går budgeten att ändra direkt: klicka på budgeten i en lista (eller öppna ett land under By brand), välj 10–100 %, Raise eller Lower, och bekräfta. Sidan startar då workflowen `budget.yml`, som kör `budget.py` och ändrar budgeten i Meta, och bygger sedan om sidan.
 
