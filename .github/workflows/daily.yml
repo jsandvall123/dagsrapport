@@ -103,10 +103,14 @@ jobs:
           PW: ${{ secrets.DAGSRAPPORT_PASSWORD }}
           SALT: ${{ secrets.DAGSRAPPORT_SALT }}
         run: |
-          npx -y staticrypt@3.5.4 site/index.html -d site -p "$PW" --salt "$SALT" --config false --short \
-            --remember 365 --template-title "Profit sheet" --template-instructions "Enter the password" \
-            --template-placeholder "Password" --template-button "Open" --template-remember "Remember me" \
-            --template-error "Wrong password" --template-color-primary "#1baf7a" --template-color-secondary "#f6f5f2"
+          # npm-registret svarar ibland inte (2 dec 2026: EIDLETIMEOUT): försök tre gånger
+          for n in 1 2 3; do
+            npx -y staticrypt@3.5.4 site/index.html -d site -p "$PW" --salt "$SALT" --config false --short \
+              --remember 365 --template-title "Profit sheet" --template-instructions "Enter the password" \
+              --template-placeholder "Password" --template-button "Open" --template-remember "Remember me" \
+              --template-error "Wrong password" --template-color-primary "#1baf7a" --template-color-secondary "#f6f5f2" && break
+            echo "staticrypt misslyckades (försök $n)"; sleep 15
+          done
           grep -q "staticrypt" site/index.html
           TZ=Europe/Stockholm date +%F > site/built.txt
 

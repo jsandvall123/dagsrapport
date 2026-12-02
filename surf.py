@@ -71,10 +71,14 @@ def meta(path, token, data=None, **params):
     else:
         body = urllib.parse.urlencode({**data, "access_token": token}).encode()
         req = urllib.request.Request(f"{GRAPH}/{path}", data=body, method="POST")
-    try:
-        return json.load(urllib.request.urlopen(req, timeout=60))
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Meta {e.code}: {e.read()[:300].decode(errors='replace')}")
+    import time
+    for wait in (0, 5, 15):  # Meta svarar ibland 500 "is_transient" (1 dec 2026: återställningen 23:30 föll på det)
+        time.sleep(wait)
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=60))
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or wait == 15:
+                raise RuntimeError(f"Meta {e.code}: {e.read()[:300].decode(errors='replace')}")
 
 
 def set_budget(token, obj_id, kr):
