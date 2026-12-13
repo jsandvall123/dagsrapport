@@ -23,7 +23,7 @@ Rutan Today / Waiting on / Next up överst på sidan visar Johns priolista. Käl
 ## Budgetknappar (sedan 26 nov 2026)
 I skalvyn går budgeten att ändra direkt: klicka på budgeten i en lista (eller öppna ett land under By brand), välj 10–100 %, Raise eller Lower, och bekräfta. Sidan startar då workflowen `budget.yml`, som kör `budget.py` och ändrar budgeten i Meta, och bygger sedan om sidan.
 
-Spärrar i `budget.py`: bara aktiva kampanjer i vårt annonskonto, bara hela tiotal (+10…+100, −10…−90), aldrig över 20 000 kr per dag (`TAK`), och inget händer om budgeten har ändrats sedan sidan byggdes. Surf-scalingen ser ändringen som en manuell ändring och utgår från den.
+Spärrar i `budget.py`: bara aktiva kampanjer i vårt annonskonto, bara hela tiotal (+10…+100, −10…−90), aldrig över 40 000 kr per dag (`TAK` i `budget.py`, `MAXB` i `template.html`; höjt från 20 000 den 13 dec 2026), och inget händer om budgeten har ändrats sedan sidan byggdes. Surf-scalingen ser ändringen som en manuell ändring och utgår från den.
 
 Knapparna kräver secret `PAGE_DISPATCH_TOKEN`: en fine-grained GitHub-nyckel med bara Actions read/write på detta repo. Den bakas in i den lösenordskrypterade sidan. Saknas den visas inga knappar. Byt nyckeln om lösenordet till sidan kommit på avvägar.
 

@@ -14,7 +14,7 @@ import sys
 
 import surf
 
-TAK = 20000  # kr per dag, Johns övre gräns för hård skalning (26 nov 2026)
+TAK = 40000  # kr per dag, Johns övre gräns för en budgetändring (höjd från 20 000 den 13 dec 2026)
 GOLV = 50
 
 

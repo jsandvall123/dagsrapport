@@ -330,7 +330,7 @@ render();
 (function(){
 const D=DATA.scale;if(!D||!D.days||!Object.keys(D.stores).length){document.getElementById('scale').style.display='none';return}
 const ACT='3037939703006283';
-const T=7,HOLD=0.15,UP=0.20,HARD=0.25,CAP1=10000,CAP2=20000;
+const T=7,HOLD=0.15,UP=0.20,HARD=0.25,CAP1=10000,CAP2=20000,MAXB=40000; // MAXB = tak för budgetknappen, samma som TAK i budget.py
 const BRAND={SE:'Isella',DK:'Isella',NO:'Isella',FI:'Isella',DE:'Isella',HOMELYST:'Homelyst',HUSTOVALD:'Hus Tovald',JUNO:'Juno',EARLO:'Earlo'};
 const BORDER=['Isella','Homelyst','Hus Tovald','Earlo','Juno'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -429,10 +429,10 @@ function ctrl(r){
   const M=r.M;if(!M||M.st!=='ACTIVE'||!M.B||!DATA.dispatch)return '';
   const s=BUD[M.id]||(BUD[M.id]={pct:20,dir:0});
   if(s.msg)return `<span class="bud"><b>${esc(s.msg)}</b></span>`;
-  if(s.dir){const nb=Math.max(50,Math.round(M.B*(1+s.dir*s.pct/100)/10)*10),over=s.dir>0&&nb>CAP2;
-    return `<span class="bud" data-id="${M.id}"><b>${kr(M.B)} → ${kr(nb)}</b>${over?'<span class="neg">Max '+kr(CAP2)+'</span>':'<button data-act="go" class="go">Confirm</button>'}<button data-act="cancel">Cancel</button></span>`}
+  if(s.dir){const nb=Math.max(50,Math.round(M.B*(1+s.dir*s.pct/100)/10)*10),over=s.dir>0&&nb>MAXB;
+    return `<span class="bud" data-id="${M.id}"><b>${kr(M.B)} → ${kr(nb)}</b>${over?'<span class="neg">Max '+kr(MAXB)+'</span>':'<button data-act="go" class="go">Confirm</button>'}<button data-act="cancel">Cancel</button></span>`}
   const nb=d=>Math.max(50,Math.round(M.B*(1+d*Math.min(s.pct,d<0?90:100)/100)/10)*10),up=nb(1),dn=nb(-1);
-  return `<span class="bud" data-id="${M.id}"><select data-act="pct" aria-label="Percent">${[10,20,30,40,50,60,70,80,90,100].map(p=>`<option value="${p}"${p===s.pct?' selected':''}>${p} % · ${kr(M.B*p/100)}</option>`).join('')}</select><button data-act="down">Lower to ${kr(dn)}</button><button data-act="up"${up>CAP2?' disabled title="Max '+kr(CAP2)+'"':''}>Raise to ${kr(up)}</button></span>`;
+  return `<span class="bud" data-id="${M.id}"><select data-act="pct" aria-label="Percent">${[10,20,30,40,50,60,70,80,90,100].map(p=>`<option value="${p}"${p===s.pct?' selected':''}>${p} % · ${kr(M.B*p/100)}</option>`).join('')}</select><button data-act="down">Lower to ${kr(dn)}</button><button data-act="up"${up>MAXB?' disabled title="Max '+kr(MAXB)+'"':''}>Raise to ${kr(up)}</button></span>`;
 }
 async function send(id){
   const s=BUD[id],r=rows.find(x=>x.M&&x.M.id===id);s.msg='Sending…';render();
