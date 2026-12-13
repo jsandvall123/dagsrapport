@@ -138,11 +138,16 @@ def meta_budgets(token, days):
     def get(path, **params):
         params["access_token"] = token
         url, out = f"{surf.GRAPH}/{path}?" + urllib.parse.urlencode(params), []
+        import time
         while url:
-            try:
-                r = json.load(urllib.request.urlopen(url, timeout=90))
-            except urllib.error.HTTPError as e:
-                raise RuntimeError(f"Meta {e.code}: {e.read()[:200].decode(errors='replace')}")
+            for wait in (0, 5, 15):  # Meta svarar ibland 500 code 1 subcode 99 (12–13 dec 2026: larmet föll sex gånger på det)
+                time.sleep(wait)
+                try:
+                    r = json.load(urllib.request.urlopen(url, timeout=90))
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code < 500 or wait == 15:
+                        raise RuntimeError(f"Meta {e.code}: {e.read()[:200].decode(errors='replace')}")
             out += r.get("data", [])
             url = r.get("paging", {}).get("next")
         return out
