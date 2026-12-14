@@ -8,7 +8,7 @@ Var 15:e minut bygger GitHub Actions en sida med annonskostnad, omsättning och 
 3. **Räknar om till SEK.** DKK, NOK och EUR räknas om med Riksbankens dagskurs (på helger används fredagens kurs).
 4. **Publicerar sidan.** Sidan läggs på GitHub Pages bakom ett lösenord (staticrypt).
 
-Om något går fel skickar GitHub ett mejl, och felet syns i en röd ruta överst på sidan.
+Om något går fel syns felet direkt i en röd ruta överst på sidan. GitHub-mejlet kommer bara när samma källa (Meta, Juicy-butik, surf-scaling) har fallerat i minst 2 timmar i rad, och sedan högst var 12:e timme (`state/fel.json`). Tillfälliga fel hos Meta rättar sig vid nästa körning. Svarar Meta inte visas senaste lyckade budgetar (`state/meta_budgets.json`) med en notis om tiden.
 
 ## Schemat
 GitHubs eget schema startade aldrig (11–12 nov 2026), så rapporten väcks av **cron-job.org** (Johns konto, jobb "Dagsrapport") var 15:e minut. Jobbet gör POST till

@@ -140,14 +140,23 @@ def meta_budgets(token, days):
         url, out = f"{surf.GRAPH}/{path}?" + urllib.parse.urlencode(params), []
         import time
         while url:
-            for wait in (0, 5, 15):  # Meta svarar ibland 500 code 1 subcode 99 (12–13 dec 2026: larmet föll sex gånger på det)
+            # Meta svarar ibland 500 code 1 subcode 99, eller 400 "Service temporarily unavailable" (code 2,
+            # subcode 1504043) i upp till en timme (12–14 dec 2026). Fem försök över ~2 min, även på 400 när felet är tillfälligt.
+            waits = (0, 10, 20, 40, 60)
+            for wait in waits:
                 time.sleep(wait)
                 try:
                     r = json.load(urllib.request.urlopen(url, timeout=90))
                     break
                 except urllib.error.HTTPError as e:
-                    if e.code < 500 or wait == 15:
-                        raise RuntimeError(f"Meta {e.code}: {e.read()[:200].decode(errors='replace')}")
+                    body = e.read()[:300].decode(errors="replace")
+                    temporary = e.code >= 500 or e.code == 429 or '"code":1,' in body or '"code":2,' in body \
+                        or "temporarily" in body or '"is_transient":true' in body
+                    if not temporary or wait == waits[-1]:
+                        raise RuntimeError(f"Meta {e.code}: {body[:200]}")
+                except (urllib.error.URLError, TimeoutError) as e:
+                    if wait == waits[-1]:
+                        raise RuntimeError(f"Meta nätfel: {e}")
             out += r.get("data", [])
             url = r.get("paging", {}).get("next")
         return out
@@ -168,7 +177,12 @@ def meta_budgets(token, days):
         if m and r["date_start"] in days:
             m["MS"][days.index(r["date_start"])] = round(float(r["spend"]))
     since = int((dt.datetime.now(tz) - dt.timedelta(days=14)).timestamp())
-    for a in get(f"{surf.AD_ACCOUNT}/activities", fields="event_type,event_time,object_id,extra_data,actor_name", since=since, limit=500):
+    try:  # budgethistoriken är bonus: faller den visas budgetarna ändå, utan historik
+        acts = get(f"{surf.AD_ACCOUNT}/activities", fields="event_type,event_time,object_id,extra_data,actor_name", since=since, limit=500)
+    except RuntimeError as e:
+        print("VARNING: Meta budgethistorik saknas, tar den från förra lyckade hämtningen:", e)
+        acts, meta_budgets.nohist = [], True
+    for a in acts:
         if a.get("event_type") != "update_campaign_budget" or a.get("object_id") not in byid:
             continue
         try:
@@ -367,11 +381,30 @@ def main():
             errors.append(f"Surf-scaling: {e}")
 
     scale_meta = {}
+    meta_budgets.nohist = False
+    meta_cache = os.path.join(HERE, "state", "meta_budgets.json")  # senaste lyckade hämtningen (Actions-cachen)
     if os.environ.get("META_BUDGET_TOKEN"):
         try:
             scale_meta = meta_budgets(os.environ["META_BUDGET_TOKEN"].strip(), iso[N - SHORT:])
+            if meta_budgets.nohist:  # historiken föll: budget och spend är färska, historiken från förra gången
+                try:
+                    old = json.load(open(meta_cache))["data"]
+                    for name, m in scale_meta.items():
+                        if m["H"] == [] and old.get(name, {}).get("H"):
+                            m["H"], m["since"] = old[name]["H"], old[name]["since"]
+                            m["BD"] = [b if b is not None else m["B"] for b in m["BD"]]
+                except Exception:
+                    pass
+            os.makedirs(os.path.dirname(meta_cache), exist_ok=True)
+            json.dump({"at": now.strftime("%Y-%m-%d %H:%M"), "data": scale_meta}, open(meta_cache, "w"))
         except Exception as e:
             errors.append(f"Meta budgets: {e}")
+            try:  # visa senaste lyckade budgetarna i stället för ingenting
+                old = json.load(open(meta_cache))
+                scale_meta = old["data"]
+                warnings.append(f"Meta budgets are from {old['at']} (Meta did not answer now)")
+            except Exception:
+                pass
 
     # budgetknapparna: testa nyckeln mot GitHub. Fungerar den inte visas inga knappar, och det noteras längst ner.
     dispatch, dtok = None, os.environ.get("PAGE_DISPATCH_TOKEN", "").strip()
@@ -427,8 +460,31 @@ def main():
         print("VARNING:", w)
     for e in errors:
         print("FEL:", e)
-    if errors:
-        open(os.path.join(HERE, "errors.txt"), "w").write("\n".join(errors))
+    # Larmet (GitHub-mejlet) går bara när samma källa har fallerat i minst 2 timmar i rad, och sedan högst var 12:e timme.
+    # Rapporten körs var 15:e minut, så ett tillfälligt fel hos Meta eller Juicy rättar sig självt vid nästa körning
+    # och ska inte mejla (John 14 dec 2026). Felen syns ändå på sidan direkt.
+    seen_path = os.path.join(HERE, "state", "fel.json")
+    try:
+        seen = json.load(open(seen_path))
+    except Exception:
+        seen = {}
+    fmt, stamp = "%Y-%m-%d %H:%M", now.strftime("%Y-%m-%d %H:%M")
+    hours = lambda t: (now - dt.datetime.strptime(t, fmt).replace(tzinfo=now.tzinfo)).total_seconds() / 3600 if t else 1e9
+    source = lambda e: e.split(":")[0].strip()
+    seen = {s: seen.get(s) or {"since": stamp, "mailed": None} for s in {source(e) for e in errors}}  # källor som fungerar igen glöms
+    alarm = []
+    for e in errors:
+        st = seen[source(e)]
+        if hours(st["since"]) >= 2 and hours(st["mailed"]) >= 12:
+            alarm.append(f"{e} (fel sedan {st['since']})")
+        else:
+            print("Inget larm (tillfälligt eller redan mejlat):", e)
+    for e in alarm:
+        seen[source(e)]["mailed"] = stamp
+    os.makedirs(os.path.dirname(seen_path), exist_ok=True)
+    json.dump(seen, open(seen_path, "w"))
+    if alarm:
+        open(os.path.join(HERE, "errors.txt"), "w").write("\n".join(alarm))
 
 
 if __name__ == "__main__":
