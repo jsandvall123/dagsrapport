@@ -73,6 +73,13 @@ jobs:
           PRIO_JSON: ${{ secrets.PRIO_JSON }}  # priolistan överst på sidan, sätts av gemensamt/prio/prio_push.py
         run: python build.py
 
+      - name: Jarvis i molnet (samma data, sidan /jarvis/)
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true  # får aldrig stoppa Profit sheet
+        env:
+          JARVIS_STATE: ${{ secrets.JARVIS_STATE }}  # utbetalningar, P&L och kalender från Johns dator (gemensamt/jarvis/moln_push.py)
+        run: python jarvis_moln.py
+
       - name: PNL-sheets (en gång per natt, gårdagen + 6 dagar bakåt)
         if: steps.gate.outputs.run == 'true'
         env:
@@ -112,6 +119,14 @@ jobs:
             echo "staticrypt misslyckades (försök $n)"; sleep 15
           done
           grep -q "staticrypt" site/index.html
+          # Jarvis i molnet: samma lösenord. Går krypteringen fel tas sidan bort, den publiceras aldrig okrypterad.
+          if [ -f site/jarvis/index.html ]; then
+            npx -y staticrypt@3.5.4 site/jarvis/index.html -d site/jarvis -p "$PW" --salt "$SALT" --config false --short \
+              --remember 365 --template-title "Jarvis" --template-instructions "Enter the password" \
+              --template-placeholder "Password" --template-button "Open" --template-remember "Remember me" \
+              --template-error "Wrong password" --template-color-primary "#1baf7a" --template-color-secondary "#f6f5f2" || true
+            grep -q "staticrypt" site/jarvis/index.html || rm -rf site/jarvis
+          fi
           TZ=Europe/Stockholm date +%F > site/built.txt
 
       - uses: actions/configure-pages@v5
