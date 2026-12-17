@@ -93,7 +93,7 @@ main{margin-left:196px;padding:26px 32px 72px}
 .msg.us .bx{background:rgba(111,160,255,.08)}.msg.dr .bx{border:1px dashed rgba(111,160,255,.5);background:transparent}
 .sub2.sp{padding-left:22px}.sub2 .trk a{color:var(--ink);margin-right:12px}
 /* stores */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 92px 58px 84px 52px 56px var(--dw,0px) 108px;align-items:center;column-gap:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 82px 54px 74px 48px 52px var(--dw,0px) 106px;align-items:center;column-gap:8px}
 .thead{padding:8px 22px;color:var(--ink3);font-size:12px;position:sticky;top:0;z-index:5;background:rgba(24,29,44,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line2)}
 .thead>div:not(:first-child),.row>div:not(:first-child),.sub>div:not(:first-child){text-align:right}
 .row{padding:0 22px;min-height:38px;border-top:1px solid var(--line2)}
@@ -116,6 +116,10 @@ main{margin-left:196px;padding:26px 32px 72px}
 .lv1 .name{padding-left:21px}
 .lv2 .name{padding-left:42px}
 .lv1,.lv2{background:rgba(255,255,255,.02)}
+.lv1 .name .t{flex-wrap:wrap;gap:1px 8px}
+.lv1 .name .t b{white-space:normal;overflow:visible;line-height:1.25;flex:0 0 100%}
+.prod{display:flex;align-items:baseline;gap:8px;padding:12px 22px 4px 43px;font-size:12px;color:var(--ink3);background:rgba(255,255,255,.02);border-top:1px solid var(--line2)}
+.prod b{font-size:13px;font-weight:600;color:var(--ink)}
 .thumb{width:18px;height:24px;border-radius:4px;flex:none;background:rgba(255,255,255,.12);display:grid;place-items:center;color:var(--ink2)}
 .days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;font-size:12px}
 .days span{text-align:right;white-space:nowrap}
@@ -137,6 +141,10 @@ main{margin-left:196px;padding:26px 32px 72px}
 .seg button{font-size:12px;font-weight:500;color:var(--ink2);padding:5px 0;border-radius:999px}
 .seg button.on{color:var(--ink);background:rgba(255,255,255,.18)}
 .seg button:disabled{opacity:.3;cursor:default}
+.pop .pz{width:100%;margin-top:8px;padding:8px;border-radius:999px;background:rgba(255,80,80,.14);color:#FF8A8A;font-weight:600;border:1px solid rgba(255,80,80,.35)}
+.pop .pz.ask{background:#E5484D;color:#fff}
+.pop .pz:disabled{opacity:.6}
+.bud.off{color:var(--ink2)}
 .pop .do{width:100%;margin-top:4px;padding:8px;border-radius:999px;background:#fff;color:#12151D;font-weight:600}
 .pop .do.done{background:var(--glass2);color:var(--ink2)}
 
@@ -437,6 +445,8 @@ a.rng{text-decoration:none;color:var(--ink2)}a.rng:hover{color:var(--ink)}
   .name .t .m{width:100%;padding-top:3px;display:flex;gap:14px;align-items:center}
   .name .t a.dk{display:none}
   .lv1 .name{padding-left:10px}.lv2 .name{padding-left:20px}
+  .prod{padding-left:24px;padding-right:14px}
+  .lv1 .name .t b{flex:0 1 auto}
   .pay{grid-template-columns:1fr 1fr 1fr}
   .brief{flex-direction:column;align-items:flex-start}
   .pop{left:12px!important;right:12px;width:auto}
@@ -600,11 +610,13 @@ function agg(o,kind){
 }
 const marg=a=>a.R>0?a.P/a.R*100:null;
 // Today is always shown (profit + margin) when the chosen period does not already include it.
+// In the day views (2, 3, 4 and 7 days) the Today column shows only the margin, not profit in kr.
+const noKr=()=>['2 days','3 days','4 days','7 days'].includes(PER);
 const addToday=()=>{const s=span();return PER!=='Today'&&!(s&&s[1]>=7)};
 function dayCells(o){const s=span();let h='';
   if(s)for(let i=s[0];i<=s[1];i++){const v=o.R[i]>0?o.P[i]/o.R[i]*100:null;h+=`<span class="${cls(v)}">${v==null?'–':Math.round(v)+' %'}</span>`}
   if(addToday()){const R=o.R||[],P=o.P||[];const r=R[7]||0,pr=P[7]||0,sp=(o.S||[])[7]||0,v=r>0?pr/r*100:null,c=r>0||sp>0?cls(v):'dim';
-    h+=`<span class="td ${c}">${r>0||sp>0?kr(pr):'–'}</span><span class="${c}">${v==null?'–':Math.round(v)+' %'}</span>`}
+    h+=(noKr()?`<span class="td ${c}">`:`<span class="td ${c}">${r>0||sp>0?kr(pr):'–'}</span><span class="${c}">`)+`${v==null?'–':Math.round(v)+' %'}</span>`}
   return h}
 function cells(a,o,last){
   const m=marg(a), c=a.S>0||a.R>0?cls(m):'dim';
@@ -612,11 +624,11 @@ function cells(a,o,last){
    <div class="x dim">${kr(a.S)}</div><div class="x dim">${a.S>0?(a.R/a.S).toFixed(2).replace('.',','):'–'}</div><div class="x">${a.O==null?'–':kr(a.O)}</div>
    <div class="x days">${dayCells(o)}</div><div class="x">${last||''}</div>`;
 }
-const dayHead=()=>{const s=span();let h='';if(s)for(let i=s[0];i<=s[1];i++)h+=`<span>${i===7?'Today':new Date(D.days[i]+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})}</span>`;if(addToday())h+='<span class="td" style="grid-column:span 2" title="Profit and margin so far today">Today</span>';return h};
+const dayHead=()=>{const s=span();let h='';if(s)for(let i=s[0];i<=s[1];i++)h+=`<span>${i===7?'Today':new Date(D.days[i]+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})}</span>`;if(addToday())h+=`<span class="td" style="grid-column:span ${noKr()?1:2}" title="${noKr()?'Margin so far today':'Profit and margin so far today'}">Today</span>`;return h};
 const head=first=>`<div>${first}</div><div>Profit</div><div>Margin</div><div class="x">Spend</div><div class="x">ROAS</div><div class="x">Orders</div><div class="x days">${dayHead()}</div><div class="x">${first==='Ad'?'':'Budget'}</div>`;
 const caret='<svg width="7" height="10" viewBox="0 0 8 12"><path d="M1 4.5l3-3 3 3M1 7.5l3 3 3-3" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function budget(c){
-  if(!c.active)return '<span class="tag">Paused</span>';
+  if(!c.active)return c.id?`<button class="bud off" data-id="${c.id}" data-n="${c.land} ${c.title}" data-off="1">Paused${caret}</button>`:'<span class="tag">Paused</span>';
   if(!c.B)return '<span class="tag">ABO, per ad set</span>';
   return `<button class="bud" data-b="${c.B}" data-id="${c.id||''}" data-n="${c.land} ${c.title}">${kr(c.B)} kr${caret}</button>`;
 }
@@ -634,7 +646,7 @@ const reopen=ks=>ks.forEach(k=>{const r=[...document.querySelectorAll('#tree .ro
 function draw(){
   const p=D.periods[PER], s=span(), nd=s?s[1]-s[0]+1:p.to-p.from+1, tree=$('#tree'), keep=openKeys(); tree.innerHTML='';
   document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',b.dataset.k===PER));
-  $('#stores').style.setProperty('--dw',((s?nd:0)+(addToday()?2:0))*50+'px');
+  $('#stores').style.setProperty('--dw',((s?nd:0)+(addToday()?(noKr()?1:2):0))*48+'px');
   $('#thead').innerHTML=head('Store');
   const rows=D.stores.map(st=>({s:st,a:agg(st,'store')}));
   const live=rows.filter(x=>x.s.camps.some(c=>c.active)), off=rows.filter(x=>!x.s.camps.some(c=>c.active));
@@ -653,13 +665,18 @@ function draw(){
     tree.append(row(0,`<div class="name">${chev}<img class="ico" src="favicons/${st.icon}" alt=""><div class="t"><b>${st.name}</b><span class="m dim">Spend ${Math.round(a.S/1000)}k${a.O==null?'':', '+kr(a.O)+' ord'}</span></div></div>${cells(a,st)}`,
      box=>{
        const cs=st.camps.map(c=>({c,a:agg(c)})).filter(x=>x.a&&(x.a.S>0||x.c.active)).sort((x,y)=>y.a.P-x.a.P);
-       cs.forEach(({c,a})=>{
+       // one block per product (third part of the campaign name), best product first
+       const gs=new Map();cs.forEach(x=>{const k=x.c.title.toLowerCase();if(!gs.has(k))gs.set(k,[]);gs.get(k).push(x)});
+       const gp=g=>g.reduce((t,x)=>t+x.a.P,0);
+       [...gs.values()].sort((x,y)=>gp(y)-gp(x)).forEach(g=>{
+       box.append(el(`<div class="prod"><b>${esc(g[0].c.title)}</b><span>${g.length} campaign${g.length>1?'s':''}</span></div>`));
+       g.forEach(({c,a})=>{
          const ads=p.long?[]:c.ads.map(d=>({d,a:agg(d)})).filter(x=>x.a.S>0).sort((x,y)=>y.a.S-x.a.S), b=budget(c);
-         box.append(row(1,`<div class="name">${ads.length?chev:'<span class="chev"></span>'}<span class="cc">${c.land}</span><div class="t"><b>${c.title}</b><small>${c.date||''}</small><span class="m">${b}</span></div></div>${cells(a,c,b)}`,
+         box.append(row(1,`<div class="name" title="${esc(c.name||'')}">${ads.length?chev:'<span class="chev"></span>'}<span class="cc">${c.land}</span><div class="t"><b>${c.title}</b><small>${c.date||''}</small><span class="m">${b}</span></div></div>${cells(a,c,b)}`,
           ads.length?bx=>{bx.append(el(`<div class="sub grid">${head('Ad')}</div>`));
             ads.slice(0,8).forEach(({d,a})=>bx.append(row(2,`<div class="name"><span class="thumb"><svg width="7" height="8" viewBox="0 0 10 12"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg></span><div class="t"><b>${d.name}</b><a class="dk" href="#">Ad Library</a><a class="dk" href="#">Drive</a><span class="m"><a href="#">Ad Library</a><a href="#">Drive</a><button class="ghost" style="padding:0">Iterate</button></span></div></div>${cells(a,d,'<button class="ghost">Iterate</button>')}`)));
             if(ads.length>8)bx.append(el(`<div class="rest" style="padding-left:64px">${ads.length-8} more ads with spend</div>`))}:null,c.active?'':'off','c:'+(c.id||c.land+c.title)));
-       });
+       });});
      },'','s:'+st.name));
   });
   reopen(keep);
@@ -698,14 +715,24 @@ document.addEventListener('click',e=>{
   if(pop&&!e.target.closest('.pop')){pop.remove();pop=null}
   if(!b)return;
   const cur=+b.dataset.b;let step=20,dir=1;
-  pop=el(`<div class="pop"><div class="l"><span>${b.dataset.n}</span><b>${kr(cur)} kr/day</b></div>
+  const off=!!b.dataset.off;
+  if(off){pop=el(`<div class="pop"><div class="l"><span>${b.dataset.n}</span><b>Paused</b></div><button class="do pz" data-a="resume">Resume campaign</button></div>`)}
+  else pop=el(`<div class="pop"><div class="l"><span>${b.dataset.n}</span><b>${kr(cur)} kr/day</b></div>
    <div class="seg">${[10,20,30,40,50,75,100].map(s=>`<button data-s="${s}">${s} %</button>`).join('')}</div>
-   <div class="seg"><button data-d="-1">Lower</button><button data-d="1">Raise</button></div><button class="do"></button></div>`);
+   <div class="seg"><button data-d="-1">Lower</button><button data-d="1">Raise</button></div><button class="do"></button><button class="pz" data-a="pause">Pause campaign</button></div>`);
   const paint=()=>{if(dir<0&&step===100)step=75;const raw=Math.round(cur*(1+dir*step/100)/10)*10,to=Math.min(40000,raw);
     pop.querySelectorAll('[data-s]').forEach(x=>{x.classList.toggle('on',+x.dataset.s===step);x.disabled=dir<0&&+x.dataset.s===100});
     pop.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',+x.dataset.d===dir));
     const d=pop.querySelector('.do');d.classList.remove('done');d.disabled=LIVE&&raw>40000;d.textContent=LIVE&&raw>40000?'Over the max of 40 000 kr/day':(dir>0?'Raise':'Lower')+' to '+kr(to)+' kr/day'+(raw>to?', the max':'')};
   pop.addEventListener('click',ev=>{const t=ev.target;
+    if(t.dataset.a){ // pause or resume: the first tap asks, the second one sends
+      if(!t.dataset.ask){t.dataset.ask=1;t.dataset.txt=t.textContent;t.textContent=(t.dataset.a==='pause'?'Pause ':'Resume ')+b.dataset.n+'? Tap again';t.classList.add('ask');return}
+      if(t.disabled)return;t.disabled=true;
+      if(!LIVE){t.textContent='Preview only, nothing changed';return}
+      t.textContent='Changing in Meta…';post('/api/pause',{id:b.dataset.id,action:t.dataset.a}).then(r=>{t.textContent=r.ok?'Done. '+r.msg:'Not changed: '+(r.msg||r.error);if(!r.ok){setTimeout(()=>{if(t.isConnected){t.disabled=false;delete t.dataset.ask;t.classList.remove('ask');t.textContent=t.dataset.txt}},2500);return}
+        const id=b.dataset.id,on=t.dataset.a==='resume';
+        D.stores.forEach(st=>st.camps.forEach(c=>{if(String(c.id)===id)c.active=on}));
+        const me=pop;setTimeout(()=>{if(pop===me){pop.remove();pop=null}draw()},1200)});return}
     if(t.dataset.s){step=+t.dataset.s;paint()} if(t.dataset.d){dir=+t.dataset.d;paint()}
     if(t.classList.contains('do')&&!t.classList.contains('done')){t.classList.add('done');
       if(!LIVE){t.textContent='Preview only, nothing changed';return}
