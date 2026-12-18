@@ -21,11 +21,14 @@ from zoneinfo import ZoneInfo
 
 JUICY = "https://juicy.easyapps.cloud"
 STORES = [  # ordning i rapporten
-    ("SE", "isella.se"), ("DK", "isella.dk"), ("NO", "isella.no"), ("FI", "isella.fi"),
-    ("DE", "isellawear.de"), ("HOMELYST", "Homelyst"), ("HUSTOVALD", "Hus Tovald"),
+    ("SE", "isella.se"), ("DK", "isella.dk"), ("NO", "Makerly"), ("FI", "isella.fi"),
+    ("DE", "Gritwear"), ("HOMELYST", "Homelyst"), ("HUSTOVALD", "Hus Tovald"),
     ("JUNO", "Juno"), ("EARLO", "Earlo"),
 ]
 PREFIX = {"DK": "DK//ISELLA.DK//", "NO": "NO//ISELLA.NO//", "FI": "FI//ISELLA.FI//", "DE": "DE//ISELLAWEAR.DE//"}
+# Testbutiker som bytt varumärke 16–17 dec 2026: Makerly ligger i butiken Isella NO, Gritwear i Isella DE.
+# Kampanjnamnets andra del (SE//MAKERLY//…) avgör butiken, oavsett land.
+BRAND = {"MAKERLY": "NO", "GRITWEAR": "DE"}
 PRODUCT_STORES = ["HOMELYST"]  # butiker med flera produkter: visas även per produkt och land
 DAYS_SV = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]  # sidan är på engelska sedan 26 nov 2026
 MONTHS_SV = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -43,6 +46,9 @@ def owner(name, created):
         return "JUNO"
     if "EARLO" in u:
         return "EARLO"
+    for brand, code in BRAND.items():
+        if f"//{brand}//" in u:
+            return code
     for code, p in PREFIX.items():
         if name.startswith(p):
             return code

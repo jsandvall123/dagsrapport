@@ -608,14 +608,16 @@ function agg(o,kind){
   if(kind==='store')return {R:sum(o.LR,p.from,p.to),S:sum(o.LS,p.from,p.to),P:sum(o.LP,p.from,p.to),O:null};
   const l=(o.L||{})[PER]; return l?{S:l[0],R:l[1],P:l[2],O:null}:null;
 }
-const marg=a=>a.R>0?a.P/a.R*100:null;
+// Spend but no revenue yet is a full loss, shown as -100 %, never as a dash.
+const mg=(P,R,S)=>R>0?P/R*100:S>0?-100:null;
+const marg=a=>mg(a.P,a.R,a.S);
 // Today is always shown (profit + margin) when the chosen period does not already include it.
 // In the day views (2, 3, 4 and 7 days) the Today column shows only the margin, not profit in kr.
 const noKr=()=>['2 days','3 days','4 days','7 days'].includes(PER);
 const addToday=()=>{const s=span();return PER!=='Today'&&!(s&&s[1]>=7)};
 function dayCells(o){const s=span();let h='';
-  if(s)for(let i=s[0];i<=s[1];i++){const v=o.R[i]>0?o.P[i]/o.R[i]*100:null;h+=`<span class="${cls(v)}">${v==null?'–':Math.round(v)+' %'}</span>`}
-  if(addToday()){const R=o.R||[],P=o.P||[];const r=R[7]||0,pr=P[7]||0,sp=(o.S||[])[7]||0,v=r>0?pr/r*100:null,c=r>0||sp>0?cls(v):'dim';
+  if(s)for(let i=s[0];i<=s[1];i++){const v=mg(o.P[i],o.R[i],(o.S||[])[i]);h+=`<span class="${cls(v)}">${v==null?'–':Math.round(v)+' %'}</span>`}
+  if(addToday()){const R=o.R||[],P=o.P||[];const r=R[7]||0,pr=P[7]||0,sp=(o.S||[])[7]||0,v=mg(pr,r,sp),c=r>0||sp>0?cls(v):'dim';
     h+=(noKr()?`<span class="td ${c}">`:`<span class="td ${c}">${r>0||sp>0?kr(pr):'–'}</span><span class="${c}">`)+`${v==null?'–':Math.round(v)+' %'}</span>`}
   return h}
 function cells(a,o,last){

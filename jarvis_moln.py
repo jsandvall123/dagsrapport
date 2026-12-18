@@ -12,9 +12,9 @@ Lokalt test: python3 jarvis_moln.py [dags.json]   (utan argument läses site/ind
 import base64, calendar, datetime, gzip, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAMES = {"SE": "Isella SE", "DK": "Isella DK", "NO": "Isella NO", "FI": "Isella FI", "DE": "Isella DE",
+NAMES = {"SE": "Isella SE", "DK": "Isella DK", "NO": "Makerly", "FI": "Isella FI", "DE": "Gritwear",
          "HOMELYST": "Homelyst", "HUSTOVALD": "Hus Tovald", "JUNO": "Juno", "EARLO": "Earlo"}
-ICON = {"HOMELYST": "HOMELYST.png", "HUSTOVALD": "HUSTOVALD.png", "JUNO": "JUNO.png", "EARLO": "EARLO.png"}
+ICON = {"NO": "MAKERLY.png", "DE": "GRITWEAR.png", "HOMELYST": "HOMELYST.png", "HUSTOVALD": "HUSTOVALD.png", "JUNO": "JUNO.png", "EARLO": "EARLO.png"}
 GOAL = 1000000  # månadsmål om datorn inte skickat något annat
 
 
