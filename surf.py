@@ -36,6 +36,8 @@ GRAPH = "https://graph.facebook.com/v21.0"
 AD_ACCOUNT = "act_3037939703006283"
 # Homelyst borttagen 17 nov 2026 (Johns beslut): 80–90k omsättning med ~10 % vinst, budgetar sätts manuellt.
 SURF_STORES = ["SE", "DK", "NO", "FI", "DE"]  # butikskoder från owner() i build.py
+# Aldrig surfskalning på kampanjer där vi testar nya produkter (John 19 dec 2026). Del av kampanjnamnet, versaler.
+NO_SURF = ["//MAKERLY//", "//GRITWEAR//", "//TRAVEL JEWELRY CASE//"]
 SNAPSHOT_AT = 7
 BF_DATES = {"2026-11-27", "2026-11-28"}  # lör 28 nov tillagd 28 nov (John: fortsätt med samma)  # Black Friday-läget, se reglerna överst
 BF_SNAPSHOT_AT = 6
@@ -109,6 +111,8 @@ def entities(token, owner, allowed=None):
              filtering=json.dumps([{"field": "effective_status", "operator": "IN", "value": ["ACTIVE", "IN_PROCESS", "WITH_ISSUES"]}]))
     out = []
     for c in d.get("data", []):
+        if any(t in c["name"].upper() for t in NO_SURF):
+            continue
         code = owner(c["name"], c.get("created_time", "")[:10])
         if code not in (allowed if allowed is not None else SURF_STORES) or not running(c):
             continue
